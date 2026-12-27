@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F6F1E7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="拾音邮局" />
+  <meta name="description" content="录下 3–5 秒身边声音，生成带波形与情绪色的声音邮票，按时间、天气与地图收藏城市声音标本。" />
+  <title>拾音邮局 · 城市声音扭蛋机</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Stationery Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="26" height="26">
+            <rect x="3" y="3" width="30" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2"/>
+            <g fill="currentColor">
+              <rect x="9" y="16" width="2.4" height="6" rx="1.2"/>
+              <rect x="13.5" y="12" width="2.4" height="14" rx="1.2"/>
+              <rect x="18" y="9" width="2.4" height="20" rx="1.2"/>
+              <rect x="22.5" y="13" width="2.4" height="12" rx="1.2"/>
+              <rect x="27" y="16" width="2.4" height="6" rx="1.2"/>
+            </g>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">拾音邮局</h1>
+          <span class="brand-sub">城市声音标本馆 · <span id="header-count">0</span> 枚</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-sfx-toggle" class="icon-btn" type="button" aria-label="切换音效" title="切换交互音效">
+          <svg class="icon-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="icon-off hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="btn-settings" class="icon-btn" type="button" aria-label="设置" title="馆藏设置">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Views -->
+    <main class="app-main">
+      <!-- View 1: Gacha Capsule Machine -->
+      <section id="view-gacha" class="tab-view active" aria-label="声音扭蛋机">
+        <div class="gacha-intro">
+          <p class="eyebrow">TODAY'S CAPSULE</p>
+          <h2 class="section-heading">扭开一颗城市声音</h2>
+          <p class="section-desc">转动黄铜把手，随机重温一枚被封存的 3–5 秒声波邮票</p>
+        </div>
+
+        <div class="gacha-stage">
+          <!-- Machine SVG / Interactive DOM -->
+          <div id="gacha-machine" class="gacha-machine">
+            <div class="machine-roof">
+              <span class="roof-plate">NO.07 · SOUND</span>
+            </div>
+            <div class="machine-globe">
+              <div class="globe-shine"></div>
+              <div id="capsule-pool" class="capsule-pool" aria-hidden="true"></div>
+            </div>
+            <div class="machine-body">
+              <div class="machine-label">
+                <span>每次一粒</span>
+                <span class="label-dot">●</span>
+                <span>免费重温</span>
+              </div>
+              <div class="machine-controls">
+                <button id="btn-gacha-crank" class="crank-btn" type="button" aria-label="转动扭蛋机把手">
+                  <span class="crank-ring"></span>
+                  <span class="crank-bar"></span>
+                  <span class="crank-center"></span>
+                </button>
+                <div class="machine-chute">
+                  <div class="chute-flap"></div>
+                  <div id="dropped-capsule" class="dropped-capsule hidden" role="button" tabindex="0" aria-label="打开扭出的声音胶囊">
+                    <span class="cap-top"></span>
+                    <span class="cap-bottom"></span>
+                    <span class="cap-glyph">♪</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="machine-feet">
+              <span></span><span></span>
+            </div>
+          </div>
+
+          <div class="gacha-action-row">
+            <button id="btn-draw-capsule" class="btn-primary btn-lg" type="button">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+              </svg>
+              <span>扭出一颗声音</span>
+            </button>
+            <button id="btn-gacha-filter" class="btn-chip" type="button" title="切换仅抽收藏">
+              <span id="gacha-mode-label">全部馆藏</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Revealed Stamp Preview -->
+        <div id="gacha-result" class="gacha-result hidden">
+          <div class="result-ribbon">✦ 刚开启的声音标本 ✦</div>
+          <div id="gacha-stamp-slot" class="stamp-slot"></div>
+          <div class="result-actions">
+            <button id="btn-gacha-play" class="btn-primary btn-sm" type="button">▶ 播放标本</button>
+            <button id="btn-gacha-detail" class="btn-ghost btn-sm" type="button">查看 / 导出</button>
+            <button id="btn-gacha-again" class="btn-ghost btn-sm" type="button">再扭一颗</button>
+          </div>
+        </div>
+
+        <!-- Quick Stats Strip -->
+        <div class="mini-stats" id="gacha-stats">
+          <div class="stat-pill">
+            <span class="stat-num" id="stat-total">0</span>
+            <span class="stat-lbl">枚标本</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-num" id="stat-weather">0</span>
+            <span class="stat-lbl">种天气</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-num" id="stat-fav">0</span>
+            <span class="stat-lbl">枚珍藏</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 2: Record & Mint Sound Stamp -->
+      <section id="view-record" class="tab-view" aria-label="采集声音">
+        <!-- Step A: Capture -->
+        <div id="record-stage" class="record-stage">
+          <div class="section-header-inline">
+            <div>
+              <p class="eyebrow">FIELD RECORDING</p>
+              <h2 class="section-heading">采录声音标本</h2>
+            </div>
+            <div class="duration-pills" role="group" aria-label="录音时长">
+              <button class="dur-pill" data-dur="3" type="button">3s</button>
+              <button class="dur-pill" data-dur="4" type="button">4s</button>
+              <button class="dur-pill active" data-dur="5" type="button">5s</button>
+            </div>
+          </div>
+
+          <div class="recorder-paper">
+            <div class="recorder-meta-top">
+              <span class="rec-status-dot" id="rec-dot"></span>
+              <span id="rec-status-text">准备就绪 · 点击下方圆钮开始</span>
+              <span class="rec-timer" id="rec-timer">0.0s / 5.0s</span>
+            </div>
+
+            <div class="scope-wrap">
+              <canvas id="live-scope" width="640" height="180"></canvas>
+              <div class="scope-baseline"></div>
+            </div>
+
+            <div class="rec-btn-wrap">
+              <svg class="rec-progress-svg" viewBox="0 0 120 120" width="120" height="120">
+                <circle class="rec-ring-bg" cx="60" cy="60" r="52"></circle>
+                <circle class="rec-ring-fg" id="rec-ring-fg" cx="60" cy="60" r="52"></circle>
+              </svg>
+              <button id="btn-record-toggle" class="rec-shutter" type="button" aria-label="开始或停止录音">
+                <span class="rec-inner"></span>
+              </button>
+            </div>
+
+            <div class="rec-hint" id="rec-hint">
+              试着录下雨打窗檐、街角咖啡机、地铁报站或猫呼噜声
+            </div>
+
+            <div class="rec-alt-row">
+              <label class="btn-ghost btn-sm file-upload-btn">
+                <input id="audio-file-input" type="file" accept="audio/*" hidden />
+                <span>导入音频文件</span>
+              </label>
+              <button id="btn-refresh-env" class="btn-ghost btn-sm" type="button">
+                ↻ 自动获取天气/定位
+              </button>
+            </div>
+          </div>
+
+          <div class="env-strip" id="env-strip">
+            <span id="env-weather-pill">🌤️ 待获取天气</span>
+            <span class="env-sep">·</span>
+            <span id="env-loc-pill">📍 可在印制前填写地点</span>
+          </div>
+        </div>
+
+        <!-- Step B: Mint / Edit Stamp -->
+        <div id="draft-stage" class="draft-stage hidden">
+          <div class="section-header-inline">
+            <div>
+              <p class="eyebrow">STAMP PRESS</p>
+              <h2 class="section-heading">印制声音邮票</h2>
+            </div>
+            <button id="btn-draft-cancel" class="btn-ghost btn-sm" type="button">重录</button>
+          </div>
+
+          <div id="draft-stamp-preview" class="stamp-slot"></div>
+
+          <div class="draft-audio-bar">
+            <button id="btn-draft-play" class="btn-chip" type="button">▶ 试听录音</button>
+            <span id="draft-mood-badge" class="mood-tag">声学分析中…</span>
+          </div>
+
+          <form id="draft-form" class="draft-form">
+            <label class="field-group">
+              <span class="field-label">邮票标题</span>
+              <input id="draft-title" type="text" maxlength="24" placeholder="例如：傍晚的窗台细雨" required />
+            </label>
+
+            <div class="field-group">
+              <span class="field-label">声色滤镜（已按音色自动推荐）</span>
+              <div id="draft-palette-row" class="palette-row"></div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">声音标签</span>
+              <div id="draft-tag-row" class="chip-grid"></div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <span class="field-label">当时天气</span>
+                <button id="btn-draft-geo" class="text-link-btn" type="button">重新定位获取</button>
+              </div>
+              <div id="draft-weather-row" class="chip-grid"></div>
+            </div>
+
+            <div class="field-row-2">
+              <label class="field-group">
+                <span class="field-label">采集地点</span>
+                <input id="draft-location" type="text" maxlength="28" placeholder="城市或街角" />
+              </label>
+              <label class="field-group">
+                <span class="field-label">气温 (°C)</span>
+                <input id="draft-temp" type="number" step="0.5" min="-40" max="55" placeholder="可选" />
+              </label>
+            </div>
+
+            <label class="field-group">
+              <span class="field-label">一句备注</span>
+              <textarea id="draft-note" rows="2" maxlength="100" placeholder="写下此刻正在发生的小事…"></textarea>
+            </label>
+
+            <button class="btn-primary btn-lg btn-block" type="submit">
+              <span>盖章入册</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- View 3: Stamp Album -->
+      <section id="view-album" class="tab-view" aria-label="时光邮册">
+        <div class="section-header-inline">
+          <div>
+            <p class="eyebrow">POSTMARK ARCHIVE</p>
+            <h2 class="section-heading">时光邮册</h2>
+          </div>
+          <div class="album-top-tools">
+            <button id="btn-album-fav" class="btn-chip" type="button" aria-label="仅看珍藏">♡ 珍藏</button>
+            <button id="btn-album-sort" class="btn-chip" type="button">最新 ↓</button>
+          </div>
+        </div>
+
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+          </svg>
+          <input id="album-search" type="search" placeholder="搜索标题、地点、备注或情绪…" />
+        </div>
+
+        <div class="filter-strip-wrap">
+          <div id="album-weather-filters" class="filter-scroll"></div>
+          <div id="album-tag-filters" class="filter-scroll"></div>
+        </div>
+
+        <div id="album-list" class="album-container"></div>
+      </section>
+
+      <!-- View 4: Sound Map -->
+      <section id="view-map" class="tab-view" aria-label="声音地图">
+        <div class="section-header-inline">
+          <div>
+            <p class="eyebrow">SOUND ATLAS</p>
+            <h2 class="section-heading">声音地图</h2>
+          </div>
+          <div class="map-mode-switch" role="group" aria-label="地图模式">
+            <button id="btn-map-paper" class="mode-btn active" type="button">纸感手绘</button>
+            <button id="btn-map-street" class="mode-btn" type="button">街景地图</button>
+          </div>
+        </div>
+
+        <div id="map-filter-bar" class="filter-scroll map-filters"></div>
+
+        <div class="map-card">
+          <div id="paper-map-wrap" class="paper-map-wrap">
+            <canvas id="paper-map-canvas"></canvas>
+            <div class="map-compass" aria-hidden="true">
+              <span>N</span>
+              <svg viewBox="0 0 28 28" width="22" height="22">
+                <polygon points="14,2 18,14 14,12 10,14" fill="#C86D51"/>
+                <polygon points="14,26 18,14 14,16 10,14" fill="#7B7063"/>
+              </svg>
+            </div>
+          </div>
+          <div id="street-map-wrap" class="street-map-wrap hidden">
+            <div id="leaflet-map"></div>
+            <div id="street-map-status" class="map-status-banner hidden"></div>
+          </div>
+
+          <div class="map-toolbar">
+            <button id="btn-map-zoom-in" class="map-tool-btn" type="button" aria-label="放大">＋</button>
+            <button id="btn-map-zoom-out" class="map-tool-btn" type="button" aria-label="缩小">－</button>
+            <button id="btn-map-fit" class="map-tool-btn" type="button" aria-label="居中显示全部">⌖</button>
+          </div>
+
+          <div id="map-legend" class="map-legend"></div>
+        </div>
+
+        <div id="map-preview-card" class="map-preview-card hidden"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Bar -->
+    <nav class="tab-bar" aria-label="主导航">
+      <button class="tab-item active" data-tab="gacha" type="button">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="9" r="6"></circle>
+          <path d="M6 9h12"></path>
+          <path d="M8 15l-1 6h10l-1-6"></path>
+        </svg>
+        <span>扭蛋</span>
+      </button>
+      <button class="tab-item" data-tab="record" type="button">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="22"></line>
+        </svg>
+        <span>录声</span>
+      </button>
+      <button class="tab-item" data-tab="album" type="button">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+          <path d="M3 10h18"></path>
+          <path d="M8 15h4"></path>
+        </svg>
+        <span>邮册</span>
+      </button>
+      <button class="tab-item" data-tab="map" type="button">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+          <line x1="8" y1="2" x2="8" y2="18"></line>
+          <line x1="16" y1="6" x2="16" y2="22"></line>
+        </svg>
+        <span>地图</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Specimen Detail Modal / Bottom Sheet -->
+  <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="声音邮票详情">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <span class="sheet-title" id="detail-serial">声音标本</span>
+        <button id="btn-detail-close" class="icon-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div id="detail-stamp-slot" class="stamp-slot"></div>
+        <div class="detail-player">
+          <button id="btn-detail-play" class="play-circle" type="button" aria-label="播放或暂停">▶</button>
+          <div class="player-info">
+            <div class="player-progress-bar" id="detail-progress-bar">
+              <div class="player-progress-fill" id="detail-progress-fill"></div>
+            </div>
+            <div class="player-time-row">
+              <span id="detail-cur-time">0.0s</span>
+              <span id="detail-dur-time">0.0s</span>
+            </div>
+          </div>
+          <button id="btn-detail-fav" class="icon-btn fav-btn" type="button" aria-label="珍藏">♡</button>
+        </div>
+
+        <div id="detail-meta-chips" class="detail-meta-chips"></div>
+        <p id="detail-note" class="detail-note"></p>
+
+        <div class="detail-actions">
+          <button id="btn-detail-export" class="btn-primary btn-sm" type="button">导出分享卡</button>
+          <button id="btn-detail-locate" class="btn-ghost btn-sm" type="button">在地图查看</button>
+          <button id="btn-detail-edit" class="btn-ghost btn-sm" type="button">编辑</button>
+          <button id="btn-detail-delete" class="btn-danger-ghost btn-sm" type="button">删除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Share Card Modal -->
+  <div id="export-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="导出分享卡片">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <span class="sheet-title">导出声音明信片</span>
+        <button id="btn-export-close" class="icon-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="sheet-body export-body">
+        <div class="export-style-row" role="group" aria-label="卡片样式">
+          <button class="btn-chip active" data-card-style="stamp" type="button">经典邮票</button>
+          <button class="btn-chip" data-card-style="polaroid" type="button">拍立得手账</button>
+          <button class="btn-chip" data-card-style="night" type="button">暗夜黑胶</button>
+        </div>
+        <div class="export-canvas-wrap">
+          <canvas id="export-canvas" width="1080" height="1440"></canvas>
+        </div>
+        <div class="export-actions">
+          <button id="btn-export-share" class="btn-primary btn-sm" type="button">分享给朋友</button>
+          <button id="btn-export-download" class="btn-ghost btn-sm" type="button">保存高清图片</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Metadata Modal -->
+  <div id="edit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="编辑标本信息">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <span class="sheet-title">编辑邮票信息</span>
+        <button id="btn-edit-close" class="icon-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+      <form id="edit-form" class="sheet-body draft-form">
+        <label class="field-group">
+          <span class="field-label">标题</span>
+          <input id="edit-title" type="text" maxlength="24" required />
+        </label>
+        <div class="field-group">
+          <span class="field-label">声色滤镜</span>
+          <div id="edit-palette-row" class="palette-row"></div>
+        </div>
+        <div class="field-group">
+          <span class="field-label">标签</span>
+          <div id="edit-tag-row" class="chip-grid"></div>
+        </div>
+        <div class="field-group">
+          <span class="field-label">天气</span>
+          <div id="edit-weather-row" class="chip-grid"></div>
+        </div>
+        <div class="field-row-2">
+          <label class="field-group">
+            <span class="field-label">地点</span>
+            <input id="edit-location" type="text" maxlength="28" />
+          </label>
+          <label class="field-group">
+            <span class="field-label">气温 (°C)</span>
+            <input id="edit-temp" type="number" step="0.5" min="-40" max="55" />
+          </label>
+        </div>
+        <label class="field-group">
+          <span class="field-label">备注</span>
+          <textarea id="edit-note" rows="2" maxlength="100"></textarea>
+        </label>
+        <button class="btn-primary btn-lg btn-block" type="submit">保存修改</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Sheet -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="馆藏设置">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <span class="sheet-title">邮局设置与馆藏</span>
+        <button id="btn-settings-close" class="icon-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="sheet-body settings-body">
+        <div class="setting-item">
+          <div>
+            <strong>交互音效</strong>
+            <p>转动扭蛋机与盖章时的轻巧机械声</p>
+          </div>
+          <label class="switch">
+            <input id="opt-sfx" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="setting-item">
+          <div>
+            <strong>触感震动反馈</strong>
+            <p>在支持的手机浏览器上提供轻震动</p>
+          </div>
+          <label class="switch">
+            <input id="opt-vibrate" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="setting-card">
+          <div class="setting-card-title">本地存储概览</div>
+          <div id="storage-summary" class="setting-card-desc">正在统计…</div>
+        </div>
+        <div class="setting-btn-stack">
+          <button id="btn-seed-demo" class="btn-ghost btn-block" type="button">补充 6 枚城市示例标本</button>
+          <button id="btn-clear-demo" class="btn-ghost btn-block" type="button">仅移除示例标本</button>
+          <button id="btn-clear-all" class="btn-danger-ghost btn-block" type="button">清空全部本地数据</button>
+        </div>
+        <p class="about-footnote">
+          拾音邮局 · 所有录音均保存在你的设备本地浏览器（IndexedDB），不会上传至任何服务器。天气/定位仅在点击获取时调用 Open-Meteo 免费接口。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- App Modules -->
+  <script src="./js/config.js"></script>
+  <script src="./js/db.js"></script>
+  <script src="./js/audio-engine.js"></script>
+  <script src="./js/geo-weather.js"></script>
+  <script src="./js/stamp-renderer.js"></script>
+  <script src="./js/map-view.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
