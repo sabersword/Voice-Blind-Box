@@ -1024,6 +1024,8 @@ body {
   position: absolute;
   inset: 0;
   transform: rotate(-90deg);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .rec-ring-bg {
@@ -1043,6 +1045,8 @@ body {
 }
 
 .rec-shutter {
+  position: relative;
+  z-index: 2;
   width: 86px;
   height: 86px;
   border-radius: 50%;
