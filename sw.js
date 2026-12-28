@@ -1,4 +1,4 @@
-const CACHE_NAME = 'soundstamp-v1';
+const CACHE_NAME = 'soundstamp-v2';
 const APP_SHELL = [
   './',
   './index.html',
